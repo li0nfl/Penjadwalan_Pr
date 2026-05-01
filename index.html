@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchoolTask — Penjadwalan Tugas Sekolah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:    '#F2EAE0',
+            bluegray: '#B4D3D9',
+            lpurple:  '#BDA6CE',
+            mpurple:  '#9B8EC7',
+          },
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif'],
+          },
+          borderRadius: {
+            xl2: '1.25rem',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="font-poppins bg-cream min-h-screen">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="bg-mpurple shadow-lg sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <span class="text-white font-semibold text-lg tracking-wide">SchoolTask</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="taskCount" class="bg-white/20 text-white text-xs font-medium px-3 py-1 rounded-full">0 tugas</span>
+        <button id="addTaskBtn" onclick="openModal('addModal')"
+          class="bg-lpurple hover:bg-white hover:text-mpurple text-white text-sm font-medium px-4 py-2 rounded-xl transition-all duration-200 flex items-center gap-2 shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Tambah Tugas
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO BANNER ===== -->
+  <div class="bg-gradient-to-r from-mpurple to-lpurple py-8 px-4">
+    <div class="max-w-6xl mx-auto">
+      <h1 class="text-white text-2xl md:text-3xl font-bold mb-1">Selamat datang! 👋</h1>
+      <p class="text-white/80 text-sm md:text-base">Kelola semua tugas sekolahmu di satu tempat. Jangan sampai ada yang terlewat!</p>
+      <!-- Stats -->
+      <div class="mt-5 grid grid-cols-3 gap-3 max-w-sm">
+        <div class="bg-white/15 rounded-xl p-3 text-center">
+          <p id="statTotal" class="text-white text-xl font-bold">0</p>
+          <p class="text-white/70 text-xs">Total</p>
+        </div>
+        <div class="bg-white/15 rounded-xl p-3 text-center">
+          <p id="statDone" class="text-white text-xl font-bold">0</p>
+          <p class="text-white/70 text-xs">Selesai</p>
+        </div>
+        <div class="bg-white/15 rounded-xl p-3 text-center">
+          <p id="statUrgent" class="text-white text-xl font-bold">0</p>
+          <p class="text-white/70 text-xs">Mendesak</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETUP SCREEN (tampil jika SHEET_URL belum diisi) ===== -->
+  <div id="setupScreen" class="hidden max-w-2xl mx-auto px-4 py-16 text-center">
+    <div class="bg-white rounded-xl2 shadow-sm border border-bluegray/30 p-8">
+      <div class="w-16 h-16 bg-mpurple/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
+        <svg class="w-8 h-8 text-mpurple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold text-gray-800 mb-2">Setup Diperlukan</h2>
+      <p class="text-gray-500 text-sm mb-6">
+        Sebelum menggunakan SchoolTask, kamu perlu menghubungkan aplikasi ini ke Google Sheets.
+        Ikuti langkah-langkah berikut:
+      </p>
+      <div class="text-left space-y-4 mb-6">
+        <div class="flex gap-3">
+          <span class="w-6 h-6 bg-mpurple text-white text-xs font-bold rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+          <div>
+            <p class="font-medium text-gray-700 text-sm">Buat Google Spreadsheet</p>
+            <p class="text-gray-500 text-xs mt-0.5">Buat spreadsheet baru, beri nama sheet pertama: <code class="bg-gray-100 px-1 rounded">Tugas</code></p>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <span class="w-6 h-6 bg-mpurple text-white text-xs font-bold rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+          <div>
+            <p class="font-medium text-gray-700 text-sm">Pasang Apps Script</p>
+            <p class="text-gray-500 text-xs mt-0.5">Buka <strong>Extensions → Apps Script</strong>, paste isi file <code class="bg-gray-100 px-1 rounded">appsscript.gs</code></p>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <span class="w-6 h-6 bg-mpurple text-white text-xs font-bold rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+          <div>
+            <p class="font-medium text-gray-700 text-sm">Deploy sebagai Web App</p>
+            <p class="text-gray-500 text-xs mt-0.5"><strong>Deploy → New Deployment → Web App</strong>. Execute as: <em>Me</em>, Access: <em>Anyone</em></p>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <span class="w-6 h-6 bg-mpurple text-white text-xs font-bold rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+          <div>
+            <p class="font-medium text-gray-700 text-sm">Tempel URL di app.js</p>
+            <p class="text-gray-500 text-xs mt-0.5">Buka <code class="bg-gray-100 px-1 rounded">app.js</code>, ganti nilai <code class="bg-gray-100 px-1 rounded">SHEET_URL</code> dengan URL Web App-mu, lalu refresh halaman ini.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-3 text-left">
+        <p class="text-xs text-gray-500 font-medium mb-1">Contoh URL:</p>
+        <code class="text-xs text-mpurple break-all">https://script.google.com/macros/s/AKfycb.../exec</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main id="mainContent" class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- Filter & Search Bar -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-6">
+      <div class="relative flex-1">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="Cari tugas..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-bluegray/50 bg-white focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all" />
+      </div>
+      <select id="filterMapel"
+        class="px-4 py-2.5 rounded-xl border border-bluegray/50 bg-white focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm text-gray-600 transition-all">
+        <option value="">Semua Mapel</option>
+      </select>
+      <select id="filterStatus"
+        class="px-4 py-2.5 rounded-xl border border-bluegray/50 bg-white focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm text-gray-600 transition-all">
+        <option value="">Semua Status</option>
+        <option value="Belum">Belum Selesai</option>
+        <option value="Selesai">Selesai</option>
+      </select>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="flex flex-col items-center justify-center py-16 gap-3">
+      <div class="w-10 h-10 border-4 border-mpurple/30 border-t-mpurple rounded-full animate-spin"></div>
+      <p class="text-gray-500 text-sm">Memuat data tugas...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden flex-col items-center justify-center py-16 gap-3 text-center">
+      <div class="w-20 h-20 bg-bluegray/30 rounded-full flex items-center justify-center">
+        <svg class="w-10 h-10 text-bluegray" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      </div>
+      <p class="text-gray-500 font-medium">Belum ada tugas</p>
+      <p class="text-gray-400 text-sm">Klik "Tambah Tugas" untuk mulai mencatat PR-mu</p>
+    </div>
+
+    <!-- Task Grid -->
+    <div id="taskGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+  </main>
+
+  <!-- ===== GUIDE SECTION ===== -->
+  <section class="max-w-6xl mx-auto px-4 pb-12 mt-4">
+    <details class="bg-white rounded-xl2 shadow-sm border border-bluegray/30 overflow-hidden">
+      <summary class="px-6 py-4 cursor-pointer font-semibold text-mpurple flex items-center gap-2 select-none hover:bg-bluegray/10 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Panduan Setup Google Sheets
+      </summary>
+      <div class="px-6 pb-6 text-sm text-gray-600 space-y-4 border-t border-bluegray/20 pt-4">
+        <div>
+          <p class="font-semibold text-gray-700 mb-2">1. Buat Google Spreadsheet</p>
+          <p>Buat spreadsheet baru di Google Sheets. Beri nama sheet pertama: <code class="bg-gray-100 px-1 rounded">Tugas</code></p>
+          <p class="mt-1">Buat header di baris pertama (A1–F1):</p>
+          <div class="bg-gray-50 rounded-lg p-3 mt-2 font-mono text-xs overflow-x-auto">
+            id | nama_tugas | mapel | deadline | deskripsi | status
+          </div>
+        </div>
+        <div>
+          <p class="font-semibold text-gray-700 mb-2">2. Buat Apps Script</p>
+          <p>Di Spreadsheet, buka <strong>Extensions → Apps Script</strong>, lalu paste kode dari file <code class="bg-gray-100 px-1 rounded">appsscript.gs</code> yang disertakan.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-gray-700 mb-2">3. Deploy sebagai Web App</p>
+          <p>Klik <strong>Deploy → New Deployment → Web App</strong>. Set:</p>
+          <ul class="list-disc list-inside mt-1 space-y-1">
+            <li>Execute as: <strong>Me</strong></li>
+            <li>Who has access: <strong>Anyone</strong></li>
+          </ul>
+          <p class="mt-1">Salin URL yang diberikan.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-gray-700 mb-2">4. Pasang URL di app.js</p>
+          <p>Buka <code class="bg-gray-100 px-1 rounded">app.js</code>, ganti nilai <code class="bg-gray-100 px-1 rounded">SHEET_URL</code> dengan URL Web App tadi.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===== MODAL: TAMBAH TUGAS ===== -->
+  <div id="addModal" class="modal-overlay hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box bg-white rounded-xl2 shadow-2xl w-full max-w-md">
+      <div class="flex items-center justify-between p-5 border-b border-gray-100">
+        <h2 class="font-semibold text-gray-800 text-lg">Tambah Tugas Baru</h2>
+        <button onclick="closeModal('addModal')" class="text-gray-400 hover:text-gray-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="addForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nama Tugas <span class="text-red-400">*</span></label>
+          <input id="add_nama" type="text" placeholder="Contoh: Laporan Praktikum Fisika"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran <span class="text-red-400">*</span></label>
+          <input id="add_mapel" type="text" placeholder="Contoh: Fisika, Matematika, B. Indonesia"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deadline <span class="text-red-400">*</span></label>
+          <input id="add_deadline" type="date"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+          <textarea id="add_deskripsi" rows="3" placeholder="Detail tugas (opsional)..."
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all resize-none"></textarea>
+        </div>
+        <div class="flex gap-3 pt-1">
+          <button type="button" onclick="closeModal('addModal')"
+            class="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-all">
+            Batal
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-mpurple hover:bg-lpurple text-white text-sm font-medium transition-all shadow flex items-center justify-center gap-2">
+            <span id="addBtnText">Simpan Tugas</span>
+            <svg id="addSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: EDIT TUGAS ===== -->
+  <div id="editModal" class="modal-overlay hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box bg-white rounded-xl2 shadow-2xl w-full max-w-md">
+      <div class="flex items-center justify-between p-5 border-b border-gray-100">
+        <h2 class="font-semibold text-gray-800 text-lg">Edit Tugas</h2>
+        <button onclick="closeModal('editModal')" class="text-gray-400 hover:text-gray-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="editForm" class="p-5 space-y-4">
+        <input id="edit_id" type="hidden" />
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nama Tugas <span class="text-red-400">*</span></label>
+          <input id="edit_nama" type="text"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran <span class="text-red-400">*</span></label>
+          <input id="edit_mapel" type="text"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deadline <span class="text-red-400">*</span></label>
+          <input id="edit_deadline" type="date"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+          <textarea id="edit_deskripsi" rows="3"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+          <select id="edit_status"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-mpurple/40 text-sm transition-all">
+            <option value="Belum">Belum Selesai</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+        <div class="flex gap-3 pt-1">
+          <button type="button" onclick="closeModal('editModal')"
+            class="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-all">
+            Batal
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-mpurple hover:bg-lpurple text-white text-sm font-medium transition-all shadow flex items-center justify-center gap-2">
+            <span id="editBtnText">Simpan Perubahan</span>
+            <svg id="editSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: KONFIRMASI HAPUS ===== -->
+  <div id="deleteModal" class="modal-overlay hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box bg-white rounded-xl2 shadow-2xl w-full max-w-sm p-6 text-center">
+      <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="font-semibold text-gray-800 text-lg mb-1">Hapus Tugas?</h3>
+      <p class="text-gray-500 text-sm mb-5">Tindakan ini tidak dapat dibatalkan. Tugas akan dihapus permanen dari Google Sheets.</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal('deleteModal')"
+          class="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-all">
+          Batal
+        </button>
+        <button id="confirmDeleteBtn"
+          class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition-all shadow flex items-center justify-center gap-2">
+          <span id="deleteBtnText">Hapus</span>
+          <svg id="deleteSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="text-center py-6 text-gray-400 text-xs">
+    SchoolTask &copy; 2025 — Dibuat dengan ❤️ untuk pelajar Indonesia
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

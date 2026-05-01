@@ -1,0 +1,160 @@
+/* ===== GLOBAL ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ===== MODAL ANIMATION ===== */
+.modal-overlay {
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.hidden {
+  display: none !important;
+}
+
+.modal-box {
+  animation: slideUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+/* ===== TASK CARD ===== */
+.task-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+  animation: cardIn 0.3s ease both;
+}
+
+.task-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(155, 142, 199, 0.18);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ===== URGENT CARD ===== */
+.task-card.urgent {
+  border-left: 4px solid #f87171 !important;
+  background: linear-gradient(135deg, #fff5f5 0%, #fef2f2 100%) !important;
+}
+
+/* ===== DONE CARD ===== */
+.task-card.done {
+  opacity: 0.65;
+}
+
+.task-card.done .task-title {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+/* ===== BADGE ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ===== CHECKBOX CUSTOM ===== */
+.custom-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #BDA6CE;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.custom-checkbox:checked {
+  background-color: #9B8EC7;
+  border-color: #9B8EC7;
+}
+
+.custom-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 6px;
+  height: 10px;
+  border: 2px solid white;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.custom-checkbox:hover {
+  border-color: #9B8EC7;
+  box-shadow: 0 0 0 3px rgba(155, 142, 199, 0.15);
+}
+
+/* ===== TOAST ===== */
+.toast-item {
+  pointer-events: all;
+  animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  min-width: 240px;
+  max-width: 320px;
+}
+
+.toast-item.removing {
+  animation: toastOut 0.25s ease forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0);    }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(0);    }
+  to   { opacity: 0; transform: translateX(40px); }
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #F2EAE0; }
+::-webkit-scrollbar-thumb { background: #BDA6CE; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #9B8EC7; }
+
+/* ===== BUTTON ICON ===== */
+.btn-icon {
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-icon:hover {
+  transform: scale(1.1);
+}
+
+/* ===== DEADLINE BADGE COLORS ===== */
+.deadline-overdue  { background: #fee2e2; color: #dc2626; }
+.deadline-today    { background: #fef3c7; color: #d97706; }
+.deadline-tomorrow { background: #fde8e8; color: #ef4444; }
+.deadline-soon     { background: #e0f2fe; color: #0284c7; }
+.deadline-normal   { background: #f0fdf4; color: #16a34a; }
+.deadline-done     { background: #f3f4f6; color: #6b7280; }
+
+/* ===== DETAILS SUMMARY ARROW ===== */
+details summary::-webkit-details-marker { display: none; }
+details summary::marker { display: none; }
